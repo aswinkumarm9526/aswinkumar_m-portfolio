@@ -1,0 +1,769 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>INSAS LMG – Hard Surface Study — Aswin Kumar M</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,300;0,400;0,600;0,700;0,800;0,900;1,400;1,700&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;1,9..40,300&display=swap" rel="stylesheet"/>
+  <style>
+    /* ============================================================
+       CSS CUSTOM PROPERTIES
+       ============================================================ */
+    :root {
+      --bg:           #07090f;
+      --bg2:          #0c1018;
+      --bg3:          #111827;
+      --surface:      #111520;
+      --surface2:     #1a2030;
+      --border:       rgba(255,255,255,0.07);
+      --border2:      rgba(255,255,255,0.12);
+      --text:         #e8eaf0;
+      --text2:        #9aa0b4;
+      --text3:        #5a6278;
+      --accent:       #f5a623;
+      --accent-dim:   rgba(245,166,35,0.12);
+      --accent-glow:  rgba(245,166,35,0.25);
+      --white:        #ffffff;
+      --shadow:       0 20px 60px rgba(0,0,0,0.6);
+      --shadow-sm:    0 4px 20px rgba(0,0,0,0.4);
+    }
+    [data-theme="light"] {
+      --bg:           #f2f2ef;
+      --bg2:          #e8e8e4;
+      --bg3:          #ddddd8;
+      --surface:      #ffffff;
+      --surface2:     #f8f8f5;
+      --border:       rgba(0,0,0,0.08);
+      --border2:      rgba(0,0,0,0.14);
+      --text:         #111218;
+      --text2:        #4a4e5c;
+      --text3:        #9096a8;
+      --accent:       #e09010;
+      --accent-dim:   rgba(224,144,16,0.10);
+      --accent-glow:  rgba(224,144,16,0.2);
+      --white:        #ffffff;
+      --shadow:       0 20px 60px rgba(0,0,0,0.12);
+      --shadow-sm:    0 4px 20px rgba(0,0,0,0.08);
+    }
+
+    /* ============================================================
+       BASE RESET & TYPOGRAPHY
+       ============================================================ */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; font-size: 16px; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'DM Sans', sans-serif;
+      font-weight: 400;
+      line-height: 1.6;
+      overflow-x: hidden;
+      transition: background 0.4s ease, color 0.4s ease;
+    }
+
+    /* Noise texture */
+    body::after {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 512 512' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.035'/%3E%3C/svg%3E");
+      pointer-events: none;
+      z-index: 9990;
+      opacity: 1;
+    }
+
+    h1, h2, h3, h4 {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-weight: 800;
+      line-height: 1.0;
+      letter-spacing: 0.01em;
+      color: var(--text);
+    }
+
+    a { color: inherit; text-decoration: none; }
+    img { display: block; max-width: 100%; }
+
+    ::selection { background: var(--accent); color: #000; }
+
+    /* ============================================================
+       HEADER
+       ============================================================ */
+    .header {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      z-index: 100;
+      background: rgba(7,9,15,0.92);
+      backdrop-filter: blur(20px);
+      border-bottom: 1px solid var(--border);
+      padding: 0 40px;
+      height: 64px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .header-logo {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-weight: 900;
+      font-size: 18px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: color 0.2s;
+    }
+    .header-logo span { color: var(--accent); }
+    .header-logo:hover { color: var(--accent); }
+
+    .header-nav {
+      display: flex;
+      gap: 32px;
+      align-items: center;
+    }
+
+    .header-nav a {
+      font-size: 13px;
+      color: var(--text2);
+      transition: color 0.2s;
+      position: relative;
+    }
+    .header-nav a:hover { color: var(--accent); }
+
+    .close-btn {
+      width: 40px;
+      height: 40px;
+      background: var(--surface);
+      border: 1px solid var(--border2);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      font-size: 20px;
+      transition: all 0.25s;
+      color: var(--text2);
+    }
+    .close-btn:hover {
+      background: var(--accent-dim);
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    /* ============================================================
+       HERO SECTION
+       ============================================================ */
+    .project-hero {
+      padding-top: 100px;
+      padding-bottom: 80px;
+      background: linear-gradient(135deg, var(--bg) 0%, var(--bg2) 100%);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .project-hero-inner {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 0 40px;
+    }
+
+    .project-category {
+      display: inline-block;
+      padding: 8px 16px;
+      background: var(--accent-dim);
+      border: 1px solid var(--accent);
+      border-radius: 4px;
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 24px;
+    }
+
+    .project-title {
+      font-size: 56px;
+      font-weight: 900;
+      line-height: 1.1;
+      margin-bottom: 24px;
+      max-width: 800px;
+    }
+
+    .project-meta {
+      display: flex;
+      gap: 48px;
+      margin-top: 40px;
+      padding-top: 40px;
+      border-top: 1px solid var(--border);
+      font-size: 15px;
+    }
+
+    .meta-item h4 {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      color: var(--text3);
+      margin-bottom: 8px;
+    }
+
+    .meta-item p {
+      color: var(--text);
+      font-size: 16px;
+    }
+
+    /* ============================================================
+       GALLERY SECTION
+       ============================================================ */
+    .gallery-section {
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 100px 40px;
+    }
+
+    .gallery-title {
+      font-size: 32px;
+      margin-bottom: 48px;
+      text-align: center;
+    }
+
+    .gallery-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 24px;
+      margin-bottom: 48px;
+    }
+
+    .gallery-item {
+      position: relative;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: var(--surface);
+      aspect-ratio: 16 / 10;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      group: "gallery-item";
+    }
+
+    .gallery-item:hover {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 2px var(--accent-glow);
+      transform: translateY(-4px);
+    }
+
+    .gallery-item img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: transform 0.3s ease;
+    }
+
+    .gallery-item:hover img {
+      transform: scale(1.05);
+    }
+
+    .gallery-item-label {
+      position: absolute;
+      bottom: 0; left: 0; right: 0;
+      padding: 16px;
+      background: linear-gradient(180deg, transparent 0%, rgba(7,9,15,0.8) 100%);
+      color: var(--text);
+      font-size: 14px;
+      font-weight: 600;
+      opacity: 0;
+      transition: opacity 0.3s ease;
+    }
+
+    .gallery-item:hover .gallery-item-label {
+      opacity: 1;
+    }
+
+    .gallery-full {
+      position: relative;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: var(--surface);
+      aspect-ratio: 16 / 9;
+      margin-bottom: 48px;
+      cursor: zoom-in;
+    }
+
+    .gallery-full img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .texture-maps-section {
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 100px 40px;
+    }
+
+    .texture-maps-title {
+      font-size: 32px;
+      margin-bottom: 48px;
+      text-align: center;
+    }
+
+    .texture-maps-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 40px;
+      margin-bottom: 48px;
+    }
+
+    .texture-map-item {
+      position: relative;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: var(--surface);
+      aspect-ratio: 1 / 1;
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+
+    .texture-map-item:hover {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 2px var(--accent-glow);
+      transform: translateY(-4px);
+    }
+
+    .texture-map-item img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: transform 0.3s ease;
+    }
+
+    .texture-map-item:hover img {
+      transform: scale(1.05);
+    }
+
+    .texture-map-label {
+      position: absolute;
+      bottom: 0; left: 0; right: 0;
+      padding: 16px;
+      background: linear-gradient(180deg, transparent 0%, rgba(7,9,15,0.8) 100%);
+      color: var(--text);
+      font-size: 14px;
+      font-weight: 600;
+      opacity: 0;
+      transition: opacity 0.3s ease;
+    }
+
+    .texture-map-item:hover .texture-map-label {
+      opacity: 1;
+    }
+
+    .lightbox-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.88);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 9999;
+      padding: 24px;
+    }
+
+    .lightbox-overlay.open {
+      display: flex;
+    }
+
+    .lightbox-content {
+      position: relative;
+      max-width: 1200px;
+      width: 100%;
+      max-height: 100%;
+      border-radius: 12px;
+      overflow: hidden;
+      box-shadow: 0 40px 120px rgba(0,0,0,0.55);
+      background: #050608;
+    }
+
+    .lightbox-content img {
+      width: 100%;
+      height: auto;
+      max-height: 90vh;
+      object-fit: contain;
+      display: block;
+      background: #050608;
+    }
+
+    .lightbox-close {
+      position: absolute;
+      top: 16px;
+      right: 16px;
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      border: 1px solid rgba(255,255,255,0.12);
+      background: rgba(0,0,0,0.45);
+      color: #fff;
+      font-size: 18px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.2s ease, background 0.2s ease;
+    }
+
+    .lightbox-close:hover {
+      transform: scale(1.05);
+      background: rgba(255,255,255,0.1);
+    }
+
+    /* ============================================================
+       DESCRIPTION SECTION
+       ============================================================ */
+    .project-description {
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 0 40px 100px;
+    }
+
+    .project-description ul {
+      margin: 16px 0;
+      padding-left: 20px;
+    }
+
+    .project-description li {
+      margin-bottom: 8px;
+      color: var(--text2);
+    }
+
+    .project-description p {
+      font-size: 16px;
+      color: var(--text2);
+      line-height: 1.8;
+      margin-bottom: 16px;
+    }
+
+    .specs-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 24px;
+      margin-top: 48px;
+      padding-top: 48px;
+      border-top: 1px solid var(--border);
+    }
+
+    .spec-item {
+      padding: 24px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+    }
+
+    .spec-label {
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--text3);
+      margin-bottom: 8px;
+    }
+
+    .spec-value {
+      font-size: 16px;
+      font-weight: 600;
+      color: var(--accent);
+    }
+
+    /* ============================================================
+       PLACEHOLDER IMAGE
+       ============================================================ */
+    .image-placeholder {
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(135deg, var(--surface) 0%, var(--surface2) 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 48px;
+    }
+
+    /* ============================================================
+       RESPONSIVE
+       ============================================================ */
+    @media (max-width: 900px) {
+      .header {
+        padding: 0 24px;
+      }
+
+      .project-hero-inner, .gallery-section, .project-description {
+        padding-left: 24px;
+        padding-right: 24px;
+      }
+
+      .project-title { font-size: 40px; }
+      .gallery-grid { grid-template-columns: 1fr; }
+      .specs-grid { grid-template-columns: 1fr; }
+      .project-meta { flex-direction: column; gap: 24px; }
+
+      .header-nav { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <!-- Header -->
+  <header class="header">
+    <div class="header-logo">AK<span>M</span></div>
+    <div class="header-nav">
+      <a href="javascript:history.back()">← Back to Portfolio</a>
+    </div>
+    <button class="close-btn" onclick="history.back()">✕</button>
+  </header>
+
+  <!-- Hero Section -->
+  <section class="project-hero">
+    <div class="project-hero-inner">
+      <div class="project-category">Props Design</div>
+      <h1 class="project-title">INSAS LMG – Hard Surface Study</h1>
+      
+      <div class="project-meta">
+        <div class="meta-item">
+          <h4>Category</h4>
+          <p>3D Props · Hard Surface Modeling</p>
+        </div>
+        <div class="meta-item">
+          <h4>Tools</h4>
+          <p>Blender</p>
+        </div>
+        <div class="meta-item">
+          <h4>Timeline</h4>
+          <p>1 Day</p>
+        </div>
+        <div class="meta-item">
+          <h4>Asset Count</h4>
+          <p>1 Study Asset</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Gallery Section -->
+  <section class="gallery-section">
+    <h2 class="gallery-title">Render Gallery</h2>
+    
+    <!-- Featured Image -->
+    <div class="gallery-full">
+      <video id="featuredImage" autoplay muted loop controls style="transition: opacity 0.3s; width: 100%; height: auto;">
+        <source src="assets/Portfolio Assets/INSAS_GUN.mp4" type="video/mp4">
+        Your browser does not support the video tag.
+      </video>
+    </div>
+
+    <!-- Gallery Grid -->
+    <div class="gallery-grid">
+      <div class="gallery-item" data-preview-src="assets/Portfolio Assets/Render Gun Images/INSAS_1.png">
+        <img src="assets/Portfolio Assets/Render Gun Images/INSAS_1.png" alt="INSAS LMG Render 1">
+        <div class="gallery-item-label">Full View</div>
+      </div>
+      <div class="gallery-item" data-preview-src="assets/Portfolio Assets/Render Gun Images/INSAS_8.png">
+        <img src="assets/Portfolio Assets/Render Gun Images/INSAS_8.png" alt="INSAS LMG Render 2">
+        <div class="gallery-item-label">Close-Up Details</div>
+      </div>
+      <div class="gallery-item" data-preview-src="assets/Portfolio Assets/Render Gun Images/INSAS_5.png">
+        <img src="assets/Portfolio Assets/Render Gun Images/INSAS_5.png" alt="INSAS LMG Render 3">
+        <div class="gallery-item-label">Clay Render</div>
+      </div>
+      <div class="gallery-item" data-preview-src="assets/Portfolio Assets/Render Gun Images/WIRE_1.png">
+        <img src="assets/Portfolio Assets/Render Gun Images/WIRE_1.png" alt="INSAS LMG Render 4">
+        <div class="gallery-item-label">Wireframe</div>
+      </div>
+      <div class="gallery-item" data-preview-src="assets/Portfolio Assets/Render Gun Images/INSAS_10.png">
+        <img src="assets/Portfolio Assets/Render Gun Images/INSAS_10.png" alt="INSAS LMG Render 5">
+        <div class="gallery-item-label">Perspective View</div>
+      </div>
+      <div class="gallery-item" data-preview-src="assets/Portfolio Assets/Render Gun Images/INSAS_13.png">
+        <img src="assets/Portfolio Assets/Render Gun Images/INSAS_13.png" alt="INSAS LMG Render 6">
+        <div class="gallery-item-label">Detail Shot</div>
+      </div>
+      <div class="gallery-item" data-preview-src="assets/Portfolio Assets/Render Gun Images/INSAS_15.png">
+        <img src="assets/Portfolio Assets/Render Gun Images/INSAS_15.png" alt="INSAS LMG Render 7">
+        <div class="gallery-item-label">Close - Shot Right</div>
+      </div>
+      <div class="gallery-item" data-preview-src="assets/Portfolio Assets/Render Gun Images/WIRE_3.png">
+        <img src="assets/Portfolio Assets/Render Gun Images/WIRE_3.png" alt="INSAS LMG Render 8">
+        <div class="gallery-item-label">Wireframe Render</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Texture Maps Section -->
+  <section class="texture-maps-section">
+    <h2 class="texture-maps-title">Texture Maps</h2>
+    <div class="texture-maps-grid">
+      <div class="texture-map-item">
+        <img src="assets/Portfolio Assets/Gun Maps/Metalness.png" alt="Metalness Map">
+        <div class="texture-map-label">Metalness</div>
+      </div>
+      <div class="texture-map-item">
+        <img src="assets/Portfolio Assets/Gun Maps/Roughness.png" alt="Roughness Map">
+        <div class="texture-map-label">Roughness</div>
+      </div>
+      <div class="texture-map-item">
+        <img src="assets/Portfolio Assets/Gun Maps/Texture.png" alt="Texture Map">
+        <div class="texture-map-label">Texture</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Description Section -->
+  <section class="project-description">
+    <h3>Project Overview</h3>
+    <p>
+      This INSAS LMG model is a study-focused project created to improve hard surface modeling skills. The goal was to understand the form, proportions, and mechanical structure of a real-world weapon through hands-on modeling practice.
+    </p>
+    
+    <h3>Design Approach</h3>
+    <p>
+      The process began with collecting reference images to analyze the structure and proportions of the INSAS LMG. The model was built by breaking down the weapon into individual components and focusing on clean forms and surface transitions.
+    </p>
+    <p>
+      This project prioritizes learning and exploration over production constraints, allowing flexibility in topology and detailing.
+    </p>
+
+    <h3>Technical Specifications</h3>
+    <div class="specs-grid">
+      <div class="spec-item">
+        <div class="spec-label">Total Assets</div>
+        <div class="spec-value">1</div>
+      </div>
+      <div class="spec-item">
+        <div class="spec-label">Triangle Count</div>
+        <div class="spec-value">77,846</div>
+      </div>
+      <div class="spec-item">
+        <div class="spec-label">Workflow</div>
+        <div class="spec-value">Hard Surface Modeling (Blender)</div>
+      </div>
+      <div class="spec-item">
+        <div class="spec-label">Texturing</div>
+        <div class="spec-value">Materials reused and adapted from a previous gun project for faster visualization</div>
+      </div>
+    </div>
+
+    <h3>Deliverables</h3>
+    <p>
+      This project serves as a study piece for portfolio presentation, highlighting:
+    </p>
+    <ul>
+      <li>Form and proportion accuracy</li>
+      <li>Hard surface detailing</li>
+      <li>Modeling workflow in Blender</li>
+    </ul>
+    <p>
+      Includes:
+    </p>
+    <ul>
+      <li>Textured renders</li>
+      <li>Clay renders (form study)</li>
+      <li>Wireframe (topology showcase)</li>
+      <li>Close-up shots</li>
+    </ul>
+  </section>
+
+  <div class="lightbox-overlay" id="lightboxOverlay">
+    <div class="lightbox-content">
+      <button class="lightbox-close" id="lightboxClose">✕</button>
+      <img id="lightboxImage" src="" alt="Full Size Render">
+    </div>
+  </div>
+
+  <script>
+    // Theme toggle
+    function toggleTheme() {
+      const html = document.documentElement;
+      const currentTheme = html.getAttribute('data-theme');
+      const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
+      html.setAttribute('data-theme', newTheme);
+      localStorage.setItem('theme', newTheme);
+    }
+
+    // Load saved theme
+    window.addEventListener('DOMContentLoaded', () => {
+      const savedTheme = localStorage.getItem('theme') || 'dark';
+      document.documentElement.setAttribute('data-theme', savedTheme);
+
+      const galleryFull = document.querySelector('.gallery-full');
+      const featuredVideo = document.getElementById('featuredImage');
+      const galleryItems = document.querySelectorAll('.gallery-item[data-preview-src]');
+
+      galleryItems.forEach(item => {
+        item.addEventListener('mouseenter', () => {
+          const previewSrc = item.getAttribute('data-preview-src');
+          if (previewSrc) {
+            // Pause video
+            featuredVideo.pause();
+            
+            // Create or update image element
+            let featuredImage = galleryFull.querySelector('img');
+            if (!featuredImage) {
+              featuredImage = document.createElement('img');
+              featuredImage.id = 'featuredImage-img';
+              featuredImage.style.transition = 'opacity 0.3s';
+              featuredImage.style.width = '100%';
+              featuredImage.style.height = 'auto';
+              galleryFull.insertBefore(featuredImage, featuredVideo);
+            }
+            featuredImage.src = previewSrc;
+            featuredImage.style.display = 'block';
+            featuredImage.style.opacity = '1';
+            featuredVideo.style.opacity = '0';
+            featuredVideo.style.display = 'none';
+          }
+        });
+      });
+
+      document.querySelector('.gallery-grid').addEventListener('mouseleave', () => {
+        // Show video again
+        let featuredImage = galleryFull.querySelector('img');
+        if (featuredImage) {
+          featuredImage.style.opacity = '0';
+          featuredImage.style.display = 'none';
+        }
+        featuredVideo.style.opacity = '1';
+        featuredVideo.style.display = 'block';
+        featuredVideo.play();
+      });
+
+      const lightboxOverlay = document.getElementById('lightboxOverlay');
+      const lightboxImage = document.getElementById('lightboxImage');
+      const lightboxClose = document.getElementById('lightboxClose');
+
+      document.querySelectorAll('.gallery-item img, .gallery-full img').forEach(img => {
+        img.addEventListener('click', () => {
+          lightboxImage.src = img.src;
+          lightboxImage.alt = img.alt || 'Render Image';
+          lightboxOverlay.classList.add('open');
+          document.body.style.overflow = 'hidden';
+        });
+      });
+
+      lightboxClose.addEventListener('click', () => {
+        lightboxOverlay.classList.remove('open');
+        document.body.style.overflow = '';
+      });
+
+      lightboxOverlay.addEventListener('click', e => {
+        if (e.target === lightboxOverlay) {
+          lightboxOverlay.classList.remove('open');
+          document.body.style.overflow = '';
+        }
+      });
+
+      document.addEventListener('keydown', e => {
+        if (e.key === 'Escape' && lightboxOverlay.classList.contains('open')) {
+          lightboxOverlay.classList.remove('open');
+          document.body.style.overflow = '';
+        }
+      });
+    });
+  </script>
+</body>
+</html>
